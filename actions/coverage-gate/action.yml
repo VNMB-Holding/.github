@@ -1,0 +1,28 @@
+name: "VNMB Test Coverage Quality Gate"
+description: "Executa testes com cobertura, valida o percentual mínimo e comenta o relatório no PR."
+
+inputs:
+  threshold:
+    description: "Cobertura mínima exigida (%) para linhas/statements"
+    required: false
+    default: "70"
+  github-token:
+    description: "GitHub token para comentar no PR"
+    required: false
+    default: ${{ github.token }}
+  working-directory:
+    description: "Diretório raiz do projeto"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Tests & Enforce Coverage Threshold
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        COVERAGE_THRESHOLD: ${{ inputs.threshold }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        node "${{ github.action_path }}/run-coverage.mjs"
